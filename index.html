@@ -89,9 +89,16 @@
     .auth-btn:active {
       background-color: #0369a1;
     }
+    .room-nav {height:40px; display:flex; align-items:center; justify-content:flex-end; background:white; padding:0 16px}
+    .room-nav a, .room-link {color:#00695c; font-size:14px; font-weight:bold; text-decoration:underline; text-underline-offset:3px}
+    .room-link {display:block; margin-top:20px}
+    body > iframe {height:calc(100% - 40px)}
+    #auth-screen {overflow:auto; justify-content:safe center}
+    .auth-card {box-sizing:border-box}
   </style>
 </head>
 <body>
+  <nav class="room-nav" aria-label="関連ページ"><a href="https://script.google.com/macros/s/AKfycbw0Gqivo7pp7ReAceNJTa7j5aBeUh9EMta2h_sNkiYV4wzgwsedkKyXA5vpg8zaBrdg/exec" target="_blank" rel="noopener noreferrer">理科室の使用状況 ↗</a></nav>
 
   <!-- ロック画面 -->
   <div id="auth-screen">
@@ -104,6 +111,7 @@
       <p id="auth-error" class="auth-error">合言葉が正しくありません</p>
       
       <button class="auth-btn" onclick="submitPasscode()">認証して開く</button>
+      <a class="room-link" href="https://script.google.com/macros/s/AKfycbw0Gqivo7pp7ReAceNJTa7j5aBeUh9EMta2h_sNkiYV4wzgwsedkKyXA5vpg8zaBrdg/exec" target="_blank" rel="noopener noreferrer">理科室の使用状況 ↗</a>
     </div>
   </div>
 
