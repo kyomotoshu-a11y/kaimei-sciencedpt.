@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理科室の使用状況 | KAIMEI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:30px 4%;background:#f4f7f7;color:#153443;font-family:system-ui,"Yu Gothic",sans-serif}
+header,nav,section,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{border-bottom:1px solid #d6e2e3;padding-bottom:22px}
+b,a{color:#006c60;font-size:14px}header b{letter-spacing:.14em}
+h1{font-size:clamp(25px,4vw,38px);margin:26px 0 5px}
+p,small{color:#526a76;font-size:14px}
+#clock{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+#notice{background:#fff1ce;color:#785014;padding:12px 16px;border-radius:8px}
+article,.grid,button,input{background:white;border:1px solid #d8e3e4;border-radius:12px}
+article{flex:1 1 240px;padding:20px;border-top:4px solid #80939b}
+article.free{border-color:#d8e3e4;border-top-color:#008772}
+article.busy{border-top-color:#4663b6}
+strong{display:block;font-size:24px;margin:12px 0 6px}
+.free strong{color:#007460}.busy strong{color:#3451a0}
+nav{margin:30px 0 14px;gap:6px}
+button,input{padding:9px 13px;font:inherit;color:inherit;border-radius:7px;cursor:pointer}
+button:hover{background:#e0f4ee}
+.grid{overflow:auto;max-width:100%;isolation:isolate}
+.day,.week{border-collapse:separate;border-spacing:0}
+:is(.day,.week) tr>th:first-child{position:sticky;left:0;z-index:2;box-shadow:1px 0 #d6e2e3,4px 0 6px #1534430a}
+:is(.day,.week) thead th:first-child{background:#edf3f4}
+:is(.day,.week) tbody th:first-child{background:#f9fbfb}
+@media(max-width:600px){.day thead th:first-child{width:76px}}
+table{width:100%;border-collapse:collapse;text-align:center;white-space:nowrap}
+td,th{padding:16px 12px;border-bottom:1px solid #e5eded;min-width:108px}
+th{background:#edf3f4;font-size:14px}
+
+td{color:#647882}
+td.used{background:#eef1fc;color:#344e96;font-weight:bold}
+.now{box-shadow:inset 0 -3px #008774;background:#d7f6ed;color:#005e52}
+small{display:block;font-weight:400;margin-top:4px;font-size:12px}
+@media(max-width:600px){article{padding:12px 16px}strong{font-size:19px;display:inline;margin-right:12px}article small{display:inline}button,input{padding:8px}td,th{min-width:90px;padding:14px 8px}}
+dialog{width:min(460px,92vw);border:none;border-radius:16px;color:inherit;padding:24px}
+dialog::backdrop{background:#10293777}
+dialog h2{margin:0;font-size:21px}
+dialog label{display:block;margin:16px 0 6px}
+dialog input,select{box-sizing:border-box;width:100%;background:white;border:1px solid #b8cdce;border-radius:8px;font:inherit;color:inherit;padding:10px}
+dialog nav{margin:20px 0 0;justify-content:flex-end}
+.primary{background:#006c60;color:white;border-color:#006c60}
+.primary:hover{background:#005449}
+#edit{margin-left:auto}
+td{max-width:180px;white-space:normal;overflow-wrap:anywhere}
+article{overflow-wrap:anywhere}
+.tools{margin-top:28px}
+.tools strong{font-size:18px}
+.tools button{padding:7px 20px}
+button[aria-pressed=true],button[aria-current=date]{background:#006c60;color:white}
+.tools+nav{margin-top:12px}
+.month,.week{table-layout:fixed}
+.month{min-width:550px}
+.week{min-width:920px}
+.month td,.week td,.week th{padding:5px;border:1px solid #e3ebeb;vertical-align:top}
+.month button,.week button{width:100%;font-weight:bold;padding:5px;border:none}
+.month span{display:block;font-size:12px;font-weight:400;opacity:.8;white-space:pre}
+.month .booked{font-weight:bold;opacity:1}
+.outside{background:#f4f7f7}
+.picked{box-shadow:inset 0 0 0 2px #009a84}
+.week td{font-size:13px;vertical-align:middle}
+.week th{vertical-align:middle}
+.week small{font-size:11px}
+.reservation{border-radius:6px;padding:4px;margin:2px 0;text-align:left;background:#e0f5ef;color:#006655}
+.r1{background:#e6edff;color:#31458c}
+.r2{background:#fff1da;color:#854900}
+
+.day{table-layout:fixed;min-width:1000px}
+.day th,.day td{min-width:0;padding:5px}
+.day thead th{height:60px}
+.day tbody tr{height:82px}
+.day tbody td{font-size:14px}
+.booking{display:block;max-width:100%;line-height:20px}
+.booking .experiment{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:40px;overflow:hidden;overflow-wrap:anywhere}
+.booking .teacher{display:block;color:inherit;font-size:12px;font-weight:400;line-height:17px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .booking{width:100%;padding:0;border:none;border-radius:4px;background:transparent;color:inherit;font-size:inherit;font-weight:inherit}
+.day .booking:hover{background:#dce6fc}
+</style>
+<header><b>KAIMEI ／ 理科室</b><a target="_top" href="https://kyomotoshu-a11y.github.io/kaimei-sciencedpt./">資産・薬品管理 ↗</a></header>
+<div class="line"><h1>理科室の使用状況</h1><div id="clock"></div></div>
+<p id="notice">予定を取得中…</p>
+<p id="current"></p><section id="cards"></section>
+<div class="line tools"><strong id="range"></strong><div role="group" aria-label="表示期間"><button id="dayView">日</button> <button id="weekView">週</button> <button id="monthView">月</button></div></div>
+<nav><button id="prev" aria-label="前日">〈</button><input type="date" id="day" aria-label="予定日"><button id="next" aria-label="翌日">〉</button><button id="today">今日</button><a id="edit" href="https://script.google.com/macros/s/AKfycbw0Gqivo7pp7ReAceNJTa7j5aBeUh9EMta2h_sNkiYV4wzgwsedkKyXA5vpg8zaBrdg/exec" target="_blank" rel="noopener noreferrer">教員用・予定の登録 ↗</a></nav>
+
+<p id="hint"></p><div class="grid"><table aria-label="教室別の時間割" id="schedule"></table></div>
+<p>時間割から使用状況を表示しています。実際の在室状況とは異なる場合があります。</p>
+<script>const timetable = {
+  rooms: ["化学室", "物理室", "生物室"],
+  periods: [
+    "08:40-09:30", "09:40-10:30", "10:40-11:30", "11:40-12:30",
+    "13:30-14:20", "14:30-15:20", "15:30-16:20", "16:30-17:20",
+    "17:30-19:00"
+  ]
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const {rooms,periods}=timetable
+const label=i=>i===8?'放課後':(i+1)+'限'
+let data={},editable=false,busy=false
+function read(d,r){return data[d+'.'+r]}
+async function sync(){
+ if(busy)return
+ busy=true
+ const abort=new AbortController()
+ const timer=setTimeout(()=>abort.abort(),25000)
+ try{
+   const response=await fetch('https://script.google.com/macros/s/AKfycbw0Gqivo7pp7ReAceNJTa7j5aBeUh9EMta2h_sNkiYV4wzgwsedkKyXA5vpg8zaBrdg/exec?view=public',{credentials:'omit',cache:'no-store',signal:abort.signal})
+   if(!response.ok)throw Error()
+   const payload=await response.json()
+   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error()
+   data=payload
+   draw()
+   $('notice').textContent='閲覧用　最終同期 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})
+ }catch{
+   $('notice').textContent='予定を取得できませんでした。表示が古い可能性があります。1分後に再試行します。'
+ }finally{clearTimeout(timer);busy=false}
+}
+const tokyo=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',dateStyle:'short',timeStyle:'short'})
+let selected=''
+</script><script>let view='day'
+const weekdays='月火水木金土日'
+const iso=d=>d.toISOString().slice(0,10)
+function shift(key,n,unit){
+ const d=new Date(key+'T00:00Z')
+ if(unit==='month'){
+   const day=d.getUTCDate()
+   d.setUTCMonth(d.getUTCMonth()+n,1)
+   const last=new Date(d)
+   last.setUTCMonth(last.getUTCMonth()+1,0)
+   d.setUTCDate(Math.min(day,last.getUTCDate()))
+ }else d.setUTCDate(d.getUTCDate()+n*(unit==='week'?7:1))
+ return iso(d)
+}
+function changeView(unit){
+ view=unit
+ draw()
+}
+for(const unit of ['day','week','month']){
+ $(unit+'View').onclick=()=>changeView(unit)
+}
+function calendar(key,today,add){
+ const table=$('schedule')
+ table.className=view
+ const units={day:'日',week:'週',month:'月'}
+ for(const unit in units) $(unit+'View').setAttribute('aria-pressed',String(view===unit))
+ $('prev').setAttribute('aria-label','前の'+units[view])
+ $('next').setAttribute('aria-label','次の'+units[view])
+ $('today').textContent={day:'今日',week:'今週',month:'今月'}[view]
+ const month=view==='month'
+ const first=month?key.slice(0,8)+'01':key
+ const offset=(new Date(first).getUTCDay()+6)%7
+ const start=shift(first,-offset)
+ $('range').textContent=month?Number(key.slice(0,4))+'年'+Number(key.slice(5,7))+'月':view==='week'?start+' 〜 '+shift(start,6):key+'（'+weekdays[offset]+'）'
+ $('hint').textContent=month?'教室別の予約枠数です。— は未登録、0 は予約なし。日付を選ぶと時間割を開きます。':view==='week'?'予約のある教室を表示します。未登録の教室は空きに含みません。日付を選ぶと時間割を開きます。':''
+ table.setAttribute('aria-label',$('range').textContent+'の予定')
+ if(view==='day')return
+ const head=add(add(table,'thead'),'tr')
+ const body=add(table,'tbody')
+ function dateButton(cell,d,title){
+   const btn=add(cell,'button',title)
+   btn.setAttribute('aria-label',d+'の時間割')
+   if(d===today)btn.setAttribute('aria-current','date')
+   if(d===key)cell.classList.add('picked')
+   btn.onclick=()=>{selected=d;changeView('day')}
+   return btn
+ }
+ if(month){
+   for(const w of weekdays)add(head,'th',w)
+   let row
+   for(let n=0;n<42;n++){
+     const d=shift(start,n)
+     const inside=d.slice(0,7)===key.slice(0,7)
+     if(n%7===0){
+       if(n&&!inside)break
+       row=add(body,'tr')
+     }
+     const cell=add(row,'td')
+     if(!inside){cell.className='outside';continue}
+     const btn=dateButton(cell,d,String(Number(d.slice(-2))))
+     rooms.forEach((name,r)=>{
+       const count=read(d,r)?.filter(Boolean).length
+       add(btn,'span',name.slice(0,2)+' '+(count??'—'),count?'booked':'')
+     })
+   }
+   return
+ }
+ add(head,'th','時限')
+ const week=Array.from(weekdays,(w,n)=>{
+   const d=shift(start,n)
+   dateButton(add(head,'th'),d,d.slice(5).replace('-','/')+'（'+w+'）')
+   return rooms.map((_,r)=>read(d,r))
+ })
+ periods.forEach((p,i)=>{
+   const row=add(body,'tr')
+   add(add(row,'th',label(i)),'small',p)
+   for(const data of week){
+     const cell=add(row,'td')
+     data.forEach((slots,r)=>{
+       if(slots?.[i])showBooking(add(cell,'div','','reservation r'+r),slots[i],add,rooms[r].slice(0,2)+' · ')
+     })
+     if(data.every(slots=>!slots))cell.textContent='未登録'
+     else if(data.every(slots=>!slots?.[i]))cell.textContent=data.every(Boolean)?'空き':'予約なし'
+     if(data.some(Boolean)&&data.some(x=>!x))add(cell,'small',rooms.filter((_,r)=>!data[r]).map(s=>s.slice(0,2)).join('・')+' 未登録')
+   }
+ })
+}
+</script><script>
+function fields(value){
+ if(typeof value!=='string')return value
+ const m=value.trim().match(/^(?:((?:中|高)?[0-9０-９]+(?:年)?[ 　]*[-－ー]?[ 　]*[A-Za-zＡ-Ｚａ-ｚ0-9０-９]+組?)[ 　・]+)?(.+?)(?:[ 　]*[（(]([^（）()]+)[）)])?$/)
+ return {className:m?.[1]||'',experiment:m?.[2]?.trim()||value,teacher:m?.[3]||''}
+}
+function showBooking(box,value,add,prefix=''){
+ const {experiment,teacher}=fields(value)
+ box.classList.add('booking')
+ add(box,'span',prefix+experiment,'experiment')
+ if(teacher)add(box,'small','（'+teacher+'）','teacher')
+ box.title=prefix+experiment+(teacher?'（'+teacher+'）':'')
+}
+function draw(date=new Date()){
+ const [today,time]=tokyo.format(date).split(' ')
+ const key=selected||today
+ $('day').value=key
+ $('clock').textContent=time+' JST'
+
+ const active=periods.findIndex(p=>{const [a,b]=p.split('-');return a<=time&&time<b})
+
+ const upcoming=periods.findIndex(p=>time<p.slice(0,5))
+ const onBreak=active<0&&upcoming>0
+ const shown=onBreak?upcoming:active
+ const slot=(d,r,i)=>read(d,r)?.[i]??null
+ const heading=shown<0?'時間割外':(onBreak?'休み時間　次は':'')+label(shown)+'　'+periods[shown]
+ $('current').textContent='現在　'+today+'　'+heading
+ $('cards').replaceChildren()
+ $('schedule').replaceChildren()
+ function add(parent,tag,label='',cls=''){
+   const el=document.createElement(tag);el.textContent=label;el.className=cls;parent.append(el);return el
+ }
+ calendar(key,today,add)
+ const head=view==='day'&&add(add($('schedule'),'thead'),'tr')
+ if(head)add(head,'th','教室')
+ if(view==='day')periods.forEach((p,i)=>add(add(head,'th',label(i),key===today&&i===shown?'now':''),'small',p))
+ const body=view==='day'&&add($('schedule'),'tbody')
+ rooms.forEach((name,r)=>{
+   const value=slot(today,r,shown)
+   const card=add($('cards'),'article','',value===null?'':value?'busy':'free')
+   add(card,'b',name)
+   const status=value===null?'予定未登録':value?(onBreak?'使用予定':'使用中'):'空き'
+   add(card,'strong',shown<0?'時間割外':(onBreak?label(shown)+'　':'')+status)
+   const next=periods.findIndex((p,i)=>!onBreak&&p.slice(0,5)>time&&slot(today,r,i))
+   if(value)showBooking(add(card,'div'),value,add)
+   else add(card,'small', (next>=0?'次の使用予定　'+periods[next].slice(0,5):''))
+   if(view!=='day')return
+   const row=add(body,'tr');add(row,'th',name)
+   periods.forEach((_,i)=>{
+     const v=slot(key,r,i)
+     const cell=add(row,'td',v?'':v===null?'未登録':'空き',v?'used':'')
+     if(v){
+       const btn=add(cell,editable?'button':'div')
+       showBooking(btn,v,add)
+
+     }
+   })
+ })
+}
+$('day').onchange=e=>{selected=e.target.value;draw()}
+$('today').onclick=()=>{selected='';draw()}
+function move(n){selected=shift(document.getElementById("day").value,n,view);draw()}
+$('prev').onclick=()=>move(-1)
+$('next').onclick=()=>move(1)
+sync()
+setInterval(()=>{if(!document.hidden)sync()},60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+setInterval(()=>{if(!document.getElementById("clock").textContent.startsWith(tokyo.format(new Date()).split(" ")[1]))draw()},1000)
+</script></html>
