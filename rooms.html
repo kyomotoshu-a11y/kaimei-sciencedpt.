@@ -101,8 +101,8 @@ button[aria-pressed=true],button[aria-current=date]{background:#006c60;color:whi
 const $=id=>document.getElementById(id)
 const {rooms,periods}=timetable
 const label=i=>i===8?'放課後':(i+1)+'限'
-let data={},editable=false,busy=false
-function read(d,r){return data[d+'.'+r]}
+let data=null,editable=false,busy=false
+function read(d,r){return data?.[d+'.'+r]}
 async function sync(){
  if(busy)return
  busy=true
@@ -117,6 +117,7 @@ async function sync(){
    draw()
    $('notice').textContent='閲覧用　最終同期 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})
  }catch{
+   data=null;draw()
    $('notice').textContent='予定を取得できませんでした。表示が古い可能性があります。1分後に再試行します。'
  }finally{clearTimeout(timer);busy=false}
 }
@@ -156,7 +157,7 @@ function calendar(key,today,add){
  const offset=(new Date(first).getUTCDay()+6)%7
  const start=shift(first,-offset)
  $('range').textContent=month?Number(key.slice(0,4))+'年'+Number(key.slice(5,7))+'月':view==='week'?start+' 〜 '+shift(start,6):key+'（'+weekdays[offset]+'）'
- $('hint').textContent=month?'教室別の予約枠数です。— は未登録、0 は予約なし。日付を選ぶと時間割を開きます。':view==='week'?'予約のある教室を表示します。未登録の教室は空きに含みません。日付を選ぶと時間割を開きます。':''
+ $('hint').textContent=month?'教室別の予約枠数です。0 は予約なし。日付を選ぶと時間割を開きます。':view==='week'?'予約のある教室を表示します。日付を選ぶと時間割を開きます。':''
  table.setAttribute('aria-label',$('range').textContent+'の予定')
  if(view==='day')return
  const head=add(add(table,'thead'),'tr')
@@ -184,7 +185,7 @@ function calendar(key,today,add){
      const btn=dateButton(cell,d,String(Number(d.slice(-2))))
      rooms.forEach((name,r)=>{
        const count=read(d,r)?.filter(Boolean).length
-       add(btn,'span',name.slice(0,2)+' '+(count??'—'),count?'booked':'')
+       add(btn,'span',name.slice(0,2)+' '+(count??0),count?'booked':'')
      })
    }
    return
@@ -203,9 +204,7 @@ function calendar(key,today,add){
      data.forEach((slots,r)=>{
        if(slots?.[i])showBooking(add(cell,'div','','reservation r'+r),slots[i],add,rooms[r].slice(0,2)+' · ')
      })
-     if(data.every(slots=>!slots))cell.textContent='未登録'
-     else if(data.every(slots=>!slots?.[i]))cell.textContent=data.every(Boolean)?'空き':'予約なし'
-     if(data.some(Boolean)&&data.some(x=>!x))add(cell,'small',rooms.filter((_,r)=>!data[r]).map(s=>s.slice(0,2)).join('・')+' 未登録')
+     if(data.every(slots=>!slots?.[i]))cell.textContent='空き'
    }
  })
 }
@@ -223,6 +222,7 @@ function showBooking(box,value,add,prefix=''){
  box.title=prefix+experiment+(teacher?'（'+teacher+'）':'')
 }
 function draw(date=new Date()){
+ if(!data){$('cards').replaceChildren();$('schedule').replaceChildren();$('current').textContent='';return}
  const [today,time]=tokyo.format(date).split(' ')
  const key=selected||today
  $('day').value=key
@@ -248,9 +248,9 @@ function draw(date=new Date()){
  const body=view==='day'&&add($('schedule'),'tbody')
  rooms.forEach((name,r)=>{
    const value=slot(today,r,shown)
-   const card=add($('cards'),'article','',value===null?'':value?'busy':'free')
+   const card=add($('cards'),'article','',value?'busy':'free')
    add(card,'b',name)
-   const status=value===null?'予定未登録':value?(onBreak?'使用予定':'使用中'):'空き'
+   const status=value?(onBreak?'使用予定':'使用中'):'空き'
    add(card,'strong',shown<0?'時間割外':(onBreak?label(shown)+'　':'')+status)
    const next=periods.findIndex((p,i)=>!onBreak&&p.slice(0,5)>time&&slot(today,r,i))
    if(value)showBooking(add(card,'div'),value,add)
@@ -259,7 +259,7 @@ function draw(date=new Date()){
    const row=add(body,'tr');add(row,'th',name)
    periods.forEach((_,i)=>{
      const v=slot(key,r,i)
-     const cell=add(row,'td',v?'':v===null?'未登録':'空き',v?'used':'')
+     const cell=add(row,'td',v?'':'空き',v?'used':'')
      if(v){
        const btn=add(cell,editable?'button':'div')
        showBooking(btn,v,add)
