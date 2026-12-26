@@ -89,9 +89,9 @@
     .auth-btn:active {
       background-color: #0369a1;
     }
-    .room-nav {height:40px; display:flex; align-items:center; justify-content:flex-end; background:white; padding:0 16px}
-    .room-nav a, .room-link {color:#00695c; font-size:14px; font-weight:bold; text-decoration:underline; text-underline-offset:3px}
-    .room-link {display:block; margin-top:20px}
+    .room-nav {display:none}
+    body:has(> iframe) .room-nav {height:40px; display:flex; align-items:center; justify-content:flex-end; background:white; padding:0 16px}
+    .room-nav a {color:#00695c; font-size:14px; font-weight:bold; text-decoration:underline; text-underline-offset:3px}
     body > iframe {height:calc(100% - 40px)}
     #auth-screen {overflow:auto; justify-content:safe center}
     .auth-card {box-sizing:border-box}
@@ -111,7 +111,6 @@
       <p id="auth-error" class="auth-error">合言葉が正しくありません</p>
       
       <button class="auth-btn" onclick="submitPasscode()">認証して開く</button>
-      <a class="room-link" href="./rooms.html">理科室の使用状況 →</a>
     </div>
   </div>
 
